@@ -41,12 +41,45 @@ kbd { display: inline-block; min-width: 2.2em; padding: 1px 6px; border: 1px sol
 .results > div > span, small { font-size: 13px; color: #526166; }
 strong { font-size: 25px; font-variant-numeric: tabular-nums; }
 .finish { min-height: 30px; font-weight: 700; color: #146c51; }
+[hidden] { display: none !important; }
+/* 最初に表示する遊び方の説明画面（スクロールせずに1画面に収める） */
+body.onboarding-view main { padding-top: 16px; padding-bottom: 16px; }
+body.onboarding-view .page-header { margin-bottom: 12px; }
+body.onboarding-view .page-header img { width: 48px; height: 48px; }
+.onboarding { background: white; padding: 20px 24px; border-top: 3px solid #146c51; }
+.onboarding h2 { font-size: 21px; line-height: 1.4; }
+.onboarding .lead { margin: 4px 0 14px; color: #3b474b; font-size: 15px; }
+.onboarding-body { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: start; }
+.steps { margin: 0; padding-left: 1.6em; display: grid; gap: 8px; }
+.steps li { padding-left: 4px; }
+.steps li::marker { font-weight: 700; color: #146c51; }
+.steps strong { display: block; font-size: 15px; line-height: 1.5; }
+.steps span { font-size: 13px; color: #3b474b; line-height: 1.6; }
+.steps .sample-ok { color: #146c51; background: #e8f4eb; font-weight: 700; padding: 0 3px; }
+.steps .sample-ng { color: #a71f30; background: #fbecee; font-weight: 700; padding: 0 3px; }
+.tips { background: #f3f5f5; border-radius: 6px; padding: 2px 16px 12px; font-size: 13px; }
+.tips h3 { font-size: 14px; margin: 10px 0 4px; }
+.tips ul { margin: 0; padding-left: 1.2em; line-height: 1.8; }
+.tips ul.keys { list-style: none; padding: 0; }
+code { font: 700 13px Consolas, monospace; background: white; border: 1px solid #c9d3cf; border-radius: 4px; padding: 0 4px; }
+.onboarding-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.onboarding-note { margin: 8px 0 0; font-size: 13px; color: #526166; }
+/* 画面の高さが低いときはさらに詰める */
+@media (max-height: 640px) {
+  body.onboarding-view .page-header { display: none; }
+  .onboarding .lead { display: none; }
+  .steps span { display: none; }
+}
 @media (max-width: 600px) {
   main { padding: 24px 16px; }
   h1 { font-size: 22px; }
   .page-header { gap: 12px; }
   .page-header img { width: 48px; height: 48px; }
-  .practice { padding: 20px 16px; }
+  .practice, .onboarding { padding: 16px; }
+  .onboarding-body { grid-template-columns: 1fr; gap: 12px; }
+  .steps span { display: none; }
+  .tips ul.keys { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .onboarding-actions button { flex: 1; padding: 8px 10px; }
   .toolbar label { flex-basis: 100%; }
   h2 { font-size: 21px; }
   .roman { font-size: 20px; }

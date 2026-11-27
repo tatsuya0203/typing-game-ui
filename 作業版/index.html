@@ -14,11 +14,45 @@
       <img src="susi.jpg" alt="" width="64" height="64">
       <div><p class="eyebrow">毎日のタイピング練習</p><h1>タイピングゲーム</h1></div>
     </header>
+    <section id="onboarding" class="onboarding" aria-labelledby="onboarding-title">
+      <h2 id="onboarding-title">はじめての方へ：遊び方</h2>
+      <p class="lead">画面に出てくる日本語の文を、ローマ字でキーボード入力するゲームです。</p>
+      <div class="onboarding-body">
+        <ol class="steps">
+          <li><strong>問題数を選んでスタート</strong><span>5・10・20問から選べます。<kbd>Enter</kbd> でも開始できます。</span></li>
+          <li><strong>3秒後に問題が出ます</strong><span>文・読みがな・お手本のローマ字が表示されます。</span></li>
+          <li><strong>そのままローマ字を入力</strong><span>クリック不要。日本語入力がオンのままでも打てます。</span></li>
+          <li><strong>色で正しさがわかります</strong><span>正しい文字は<span class="sample-ok">緑</span>、打ち間違えると<span class="sample-ng">赤</span>（ミス）。</span></li>
+          <li><strong>全問終わると結果発表</strong><span>正確率・経過時間・入力速度が表示されます。</span></li>
+        </ol>
+        <div class="tips">
+          <h3>ローマ字のコツ</h3>
+          <ul>
+            <li>「し」は <code>shi</code> でも <code>si</code> でもOK</li>
+            <li>「ん」は <code>nn</code></li>
+            <li>「っ」は次の文字を2回（いっぽ → <code>ippo</code>）</li>
+          </ul>
+          <h3>使うキー</h3>
+          <ul class="keys">
+            <li><kbd>Enter</kbd> スタート</li>
+            <li><kbd>Backspace</kbd> 1文字戻す</li>
+            <li><kbd>Esc</kbd> 中止して最初に戻る</li>
+          </ul>
+        </div>
+      </div>
+      <div class="onboarding-actions">
+        <button id="onboardingbtn" class="primary" type="button" aria-keyshortcuts="Enter">スタート画面へ <kbd>Enter</kbd></button>
+        <button id="skipbtn" type="button">次回から表示しない</button>
+      </div>
+      <p id="onboardingnote" class="onboarding-note">ルールを知っている方は <kbd>Enter</kbd> キーですぐに進めます。この説明はツールバーの「遊び方」からいつでも見られます。</p>
+    </section>
+    <div id="game" hidden>
     <div class="toolbar">
       <label for="length">問題数 <select id="length"><option value="5">5問</option><option value="10" selected>10問</option><option value="20">20問</option></select></label>
       <button id="startbtn" class="primary" type="button" aria-keyshortcuts="Enter">スタート <kbd>Enter</kbd></button>
       <button id="resetbtn" type="button" disabled aria-keyshortcuts="Escape">リセット <kbd>Esc</kbd></button>
       <button id="backgroundbtn" type="button">背景を変更</button>
+      <button id="helpbtn" type="button">遊び方</button>
     </div>
     <section class="practice" aria-label="タイピング練習">
       <div class="practice-meta"><span id="status" role="status" aria-live="polite">開始待ち</span><span id="position">0 / 10問</span></div>
@@ -39,6 +73,7 @@
       <div><span>入力速度</span><strong id="speed">—</strong><small>文字 / 分</small></div>
     </section>
     <p id="finishtext" class="finish" role="status"></p>
+    </div>
   </main>
 </body>
 </html>

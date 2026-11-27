@@ -276,6 +276,48 @@ function undo(value) {
   renderStats();
 }
 
+// 説明画面を飛ばすかどうかはブラウザに保存する（保存できない環境では毎回表示する）。
+const SKIP_KEY = "typing-game-skip-onboarding";
+function loadSkip() {
+  try { return localStorage.getItem(SKIP_KEY) === "1"; } catch { return false; }
+}
+function saveSkip(skip) {
+  try { skip ? localStorage.setItem(SKIP_KEY, "1") : localStorage.removeItem(SKIP_KEY); } catch {}
+}
+function renderSkipButton() {
+  ui.skipbtn.textContent = loadSkip() ? "次回から表示する" : "次回から表示しない";
+}
+
+// 説明画面とスタート画面を切り替える。
+function showOnboarding() {
+  reset();
+  renderSkipButton();
+  document.body.classList.add("onboarding-view");
+  ui.game.hidden = true;
+  ui.onboarding.hidden = false;
+  ui.onboardingbtn.focus();
+}
+
+function closeOnboarding() {
+  document.body.classList.remove("onboarding-view");
+  ui.onboarding.hidden = true;
+  ui.game.hidden = false;
+  ui.startbtn.focus();
+}
+
+ui.skipbtn.addEventListener("click", () => {
+  if (loadSkip()) {
+    // 「遊び方」から開いたときは、また毎回表示する設定に戻せる。
+    saveSkip(false);
+    renderSkipButton();
+    ui.onboardingbtn.focus();
+  } else {
+    saveSkip(true);
+    closeOnboarding();
+  }
+});
+ui.onboardingbtn.addEventListener("click", closeOnboarding);
+ui.helpbtn.addEventListener("click", showOnboarding);
 ui.startbtn.addEventListener("click", start);
 ui.resetbtn.addEventListener("click", () => { reset(); ui.startbtn.focus(); });
 ui.backgroundbtn.addEventListener("click", () => {
@@ -286,6 +328,15 @@ ui.length.addEventListener("change", reset);
 // 入力欄は使わず、ページ全体でキーを受け付ける（IMEの変換や予測候補が出ないようにするため）。
 document.addEventListener("keydown", event => {
   if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+  // 説明画面ではEnterでスタート画面へ進むだけにする（同じEnterでゲームが始まらないようにここで止める）。
+  if (!ui.onboarding.hidden) {
+    // 「次回から表示しない」ボタンにフォーカスがあるときは、そのボタンの操作に任せる。
+    if (event.key === "Enter" && event.target !== ui.skipbtn) {
+      event.preventDefault();
+      if (!event.repeat) closeOnboarding();
+    }
+    return;
+  }
   if (event.key === "Escape" && phase !== "idle") {
     event.preventDefault();
     reset();
@@ -295,7 +346,8 @@ document.addEventListener("keydown", event => {
   if (phase === "idle" || phase === "finished") {
     // 問題数の選択やほかのボタンを操作中のEnterは、その操作に任せる。
     const onOtherControl = event.target.closest?.("select, button") && event.target !== ui.startbtn;
-    if (event.key === "Enter" && !onOtherControl && !ui.startbtn.disabled) {
+    // 説明画面でEnterを押しっぱなしにしたときに、そのまま始まらないよう長押しは無視する。
+    if (event.key === "Enter" && !event.repeat && !onOtherControl && !ui.startbtn.disabled) {
       event.preventDefault();
       start();
     }
@@ -312,6 +364,8 @@ document.addEventListener("keydown", event => {
   }
 });
 
+if (loadSkip()) closeOnboarding();
+else showOnboarding();
 if (!spellings.length) {
   ui.startbtn.disabled = true;
   feedback("入力判定を読み込めませんでした。ページを開き直してください。", true);
