@@ -70,7 +70,18 @@ code { font: 700 13px Consolas, monospace; background: white; border: 1px solid 
   .onboarding .lead { display: none; }
   .steps span { display: none; }
 }
+/* 画面上のキーボード。次に打つキーを赤で示す */
+.keyboard { --k: 38px; --g: 4px; display: flex; flex-direction: column; align-items: center; gap: var(--g); margin: 4px auto 0; user-select: none; }
+.kb-row { display: flex; gap: var(--g); }
+.key { --u: 1; width: calc(var(--k) * var(--u) + var(--g) * (var(--u) - 1)); height: calc(var(--k) * .95); display: flex; align-items: center; justify-content: center; border: 1px solid #b8c3bf; border-bottom-width: 3px; border-radius: 5px; background: #fbfcfc; color: #3b474b; font: 700 14px/1 Consolas, monospace; transition: background .08s, color .08s; }
+.key.fn { font-size: 11px; color: #7c898d; background: #eef2f0; }
+.key.home { text-decoration: underline; text-underline-offset: 4px; }
+.key.next { background: #d6263b; border-color: #a71f30; color: white; box-shadow: 0 0 0 3px #f6c6cc; }
+#keyboardbtn[aria-pressed="true"] { background: #e8f4eb; border-color: #146c51; color: #146c51; }
 @media (max-width: 600px) {
+  .keyboard { --k: calc((100vw - 32px - 32px - 13 * 3px) / 14.5); --g: 3px; }
+  .key { font-size: 12px; }
+  .key.fn { font-size: 9px; }
   main { padding: 24px 16px; }
   h1 { font-size: 22px; }
   .page-header { gap: 12px; }

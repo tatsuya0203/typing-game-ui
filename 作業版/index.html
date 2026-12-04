@@ -52,6 +52,7 @@
       <button id="startbtn" class="primary" type="button" aria-keyshortcuts="Enter">スタート <kbd>Enter</kbd></button>
       <button id="resetbtn" type="button" disabled aria-keyshortcuts="Escape">リセット <kbd>Esc</kbd></button>
       <button id="backgroundbtn" type="button">背景を変更</button>
+      <button id="keyboardbtn" type="button" aria-pressed="true" aria-controls="keyboard">キーボード表示</button>
       <button id="helpbtn" type="button">遊び方</button>
     </div>
     <section class="practice" aria-label="タイピング練習">
@@ -63,6 +64,7 @@
         <p id="keyhint" class="keyhint"><kbd>Enter</kbd> キーで開始</p>
         <p class="roman" aria-label="ローマ字"><span id="altype"></span><span id="roma"></span></p>
       </div>
+      <div id="keyboard" class="keyboard" aria-hidden="true"></div>
       <p id="feedback" class="feedback" aria-live="polite">待機中</p>
     </section>
     <section class="results" aria-label="練習結果">

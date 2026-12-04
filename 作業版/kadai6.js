@@ -160,6 +160,7 @@ function showQuestion() {
   ui.roma.textContent = defaultSuffix(0);
   ui.position.textContent = `${index + 1} / ${session.length}問`;
   renderReading();
+  renderNextKey();
 }
 
 function finish() {
@@ -176,6 +177,7 @@ function finish() {
   renderStats();
   ui.finishtext.textContent = `${session.length}問完了。正確率 ${ui.accuracy.textContent}。`;
   feedback("練習結果が確定しました。");
+  renderNextKey();
   ui.startbtn.focus();
 }
 
@@ -197,6 +199,7 @@ function start() {
   ui.status.textContent = "まもなく開始";
   ui.keyhint.innerHTML = HINT_RUNNING;
   ui.bunsyou.textContent = String(remaining);
+  renderNextKey();
   feedback("ローマ字で入力してください（日本語入力がオンのままでも打てます）。");
   countdown = setInterval(() => {
     remaining--;
@@ -232,6 +235,7 @@ function reset() {
   ui.position.textContent = `0 / ${ui.length.value}問`;
   feedback("待機中");
   renderStats();
+  renderNextKey();
 }
 
 function acceptCharacter(char) {
@@ -254,6 +258,7 @@ function advance(next, message) {
   const result = matchInput(raw);
   ui.altype.textContent = raw;
   ui.roma.textContent = result.suffix;
+  renderNextKey();
   feedback(message);
   if (result.complete) {
     index++;
@@ -272,9 +277,68 @@ function undo(value) {
   ui.altype.textContent = raw;
   ui.roma.textContent = matchInput(raw).suffix;
   renderReading();
+  renderNextKey();
   feedback("入力を取り消しました。");
   renderStats();
 }
+
+// 画面上のキーボード（JIS配列）。[表示する文字, 押したときのキー, 幅]
+const KEY_ROWS = [
+  [..."1234567890-^", ["BS", "Backspace", 2.5]],
+  [["Tab", "", 2.5], ..."qwertyuiop@["],
+  [["Caps", "", 1.75], ..."asdfghjkl;:", ["Enter", "Enter", 1.75]],
+  [["Shift", "Shift", 2.25], ..."zxcvbnm,./", ["Shift", "Shift", 2.25]],
+  [["Space", " ", 6]],
+];
+// 1つのキーだけでは打てない記号（JIS配列）
+const SHIFTED = { "'": "7" };
+
+function buildKeyboard() {
+  for (const row of KEY_ROWS) {
+    const line = document.createElement("div");
+    line.className = "kb-row";
+    for (const item of row) {
+      const [label, key, width] = typeof item === "string" ? [item.toUpperCase(), item, 1] : item;
+      const el = document.createElement("span");
+      el.className = "key";
+      if (typeof item !== "string") el.classList.add("fn");
+      if (key === "f" || key === "j") el.classList.add("home");
+      el.dataset.key = key;
+      el.style.setProperty("--u", width);
+      el.textContent = label;
+      line.append(el);
+    }
+    ui.keyboard.append(line);
+  }
+}
+
+// 次に押すキーを赤くする。練習前と終了後はEnter、練習中はお手本のローマ字の先頭。
+function renderNextKey() {
+  let keys = [];
+  if (phase === "idle" || phase === "finished") keys = ["Enter"];
+  else if (phase === "running" && ui.roma.textContent) {
+    const char = ui.roma.textContent[0].toLowerCase();
+    keys = SHIFTED[char] ? [SHIFTED[char], "Shift"] : [char];
+  }
+  for (const el of ui.keyboard.querySelectorAll(".key")) el.classList.toggle("next", keys.includes(el.dataset.key));
+}
+
+// キーボードを表示するかどうかもブラウザに保存する。
+const KEYBOARD_KEY = "typing-game-hide-keyboard";
+function setKeyboardVisible(visible) {
+  ui.keyboard.hidden = !visible;
+  ui.keyboardbtn.setAttribute("aria-pressed", String(visible));
+  ui.keyboardbtn.textContent = visible ? "キーボード表示中" : "キーボード非表示";
+  try { visible ? localStorage.removeItem(KEYBOARD_KEY) : localStorage.setItem(KEYBOARD_KEY, "1"); } catch {}
+}
+buildKeyboard();
+let keyboardHidden = false;
+try { keyboardHidden = localStorage.getItem(KEYBOARD_KEY) === "1"; } catch {}
+setKeyboardVisible(!keyboardHidden);
+ui.keyboardbtn.addEventListener("click", () => {
+  setKeyboardVisible(ui.keyboard.hidden);
+  ui.keyboardbtn.blur();
+});
 
 // 説明画面を飛ばすかどうかはブラウザに保存する（保存できない環境では毎回表示する）。
 const SKIP_KEY = "typing-game-skip-onboarding";
